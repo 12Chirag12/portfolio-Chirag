@@ -3635,6 +3635,11 @@ body.command-open {
   .experience-card__intro,
   .experience-card__proof { padding: 1.5rem; }
   .experience-card__intro h3 { font-size: clamp(2.5rem, 14vw, 4.2rem); }
+  .experience-card__intro h3 span {
+    display: block;
+    font-size: clamp(1.75rem, 8vw, 2.6rem);
+    letter-spacing: -0.04em;
+  }
   .experience-metrics { grid-template-columns: 1fr; }
   .experience-metrics > div { min-height: 108px; }
   .credentials-grid { grid-template-columns: 1fr; }
