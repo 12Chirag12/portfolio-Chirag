@@ -64,6 +64,33 @@ class PortfolioAppTests(unittest.TestCase):
         self.assertIn("position: sticky", styles)
         self.assertIn("@media (prefers-reduced-motion: reduce)", styles)
 
+    def test_credentials_experience_is_integrated_with_controls(self):
+        page_response = self.client.get("/")
+        script_response = self.client.get("/static/js/script.js")
+        styles_response = self.client.get("/static/css/styles.css")
+        self.addCleanup(page_response.close)
+        self.addCleanup(script_response.close)
+        self.addCleanup(styles_response.close)
+        page = page_response.get_data(as_text=True)
+        script = script_response.get_data(as_text=True)
+        styles = styles_response.get_data(as_text=True)
+
+        for issuer, title in (
+            ("NPTEL", "Generative AI and Large Language Models"),
+            ("Oracle", "Agentic AI"),
+            ("KantaScript", ".NET Development"),
+            ("IOFT", "AR / VR"),
+        ):
+            self.assertIn(issuer, page)
+            self.assertIn(title, page)
+
+        self.assertIn('data-count-to="47"', page)
+        self.assertIn("function initCredentialCounters()", script)
+        self.assertIn('goToSection("credentials")', script)
+        self.assertIn('href*="Chirag_Patil_CV"', script)
+        self.assertIn(".experience-card", styles)
+        self.assertIn(".credentials-grid", styles)
+
     def test_invalid_contact_submission(self):
         response = self.client.post("/api/contact", json={})
         self.assertEqual(response.status_code, 422)

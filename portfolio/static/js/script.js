@@ -19,6 +19,7 @@
     initScrollState();
     initSectionTransitions();
     initRevealSystem();
+    initCredentialCounters();
     initProjectFilters();
     initProjectStack();
     initContactForm();
@@ -179,7 +180,7 @@
     };
 
     const downloadResume = () => {
-      qs('a[download][href*="Chirag_resume"]')?.click();
+      qs('a[download][href*="Chirag_Patil_CV"]')?.click();
       showToast("Résumé download started");
     };
 
@@ -188,8 +189,9 @@
       { id: "about", group: "Navigate", glyph: "02", label: "Meet Chirag", detail: "Story, education, and profile", keywords: "about biography profile", run: () => goToSection("about") },
       { id: "skills", group: "Navigate", glyph: "03", label: "Open the technology stack", detail: "Languages, backend, data, and web", keywords: "skills tools stack java sql node", run: () => goToSection("skills") },
       { id: "projects", group: "Navigate", glyph: "04", label: "Explore selected work", detail: "Six practical builds and systems", keywords: "projects work portfolio", run: () => goToSection("projects") },
-      { id: "journey", group: "Navigate", glyph: "05", label: "View the journey", detail: "Education and experience timeline", keywords: "journey education experience timeline", run: () => goToSection("journey") },
-      { id: "contact", group: "Navigate", glyph: "06", label: "Start a conversation", detail: "Jump directly to the contact form", keywords: "contact message hire email", run: () => goToSection("contact") },
+      { id: "credentials", group: "Navigate", glyph: "05", label: "Review credentials", detail: "Production internship and focused certifications", keywords: "credentials certificate internship renumed nptel oracle", run: () => goToSection("credentials") },
+      { id: "journey", group: "Navigate", glyph: "06", label: "View the journey", detail: "Education and experience timeline", keywords: "journey education experience timeline", run: () => goToSection("journey") },
+      { id: "contact", group: "Navigate", glyph: "07", label: "Start a conversation", detail: "Jump directly to the contact form", keywords: "contact message hire email", run: () => goToSection("contact") },
       { id: "systems", group: "Project filter", glyph: "ML", label: "Show Systems & ML", detail: "SmartFix and Smishing Detection", keywords: "machine learning system windows sms", run: () => filterProjects("systems") },
       { id: "community", group: "Project filter", glyph: "CO", label: "Show community projects", detail: "Healthcare and student living", keywords: "community health room share", run: () => filterProjects("community") },
       { id: "web", group: "Project filter", glyph: "WB", label: "Show web projects", detail: "Shopping and portfolio experiences", keywords: "web website frontend", run: () => filterProjects("web") },
@@ -430,7 +432,8 @@
     if (!elements.length) return;
 
     elements.forEach((element, index) => {
-      element.style.transitionDelay = `${(index % 3) * 70}ms`;
+      const customDelay = Number.parseInt(element.dataset.revealDelay || "", 10);
+      element.style.transitionDelay = `${Number.isFinite(customDelay) ? customDelay : (index % 3) * 70}ms`;
     });
 
     if (reducedMotion.matches || !("IntersectionObserver" in window)) {
@@ -447,6 +450,45 @@
     }, { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
 
     elements.forEach((element) => observer.observe(element));
+  }
+
+  function initCredentialCounters() {
+    const counters = qsa("[data-count-to]");
+    if (!counters.length) return;
+
+    const setFinalValues = () => {
+      counters.forEach((counter) => {
+        counter.textContent = String(Number.parseInt(counter.dataset.countTo || "0", 10) || 0);
+      });
+    };
+
+    if (reducedMotion.matches || !("IntersectionObserver" in window)) {
+      setFinalValues();
+      return;
+    }
+
+    counters.forEach((counter) => { counter.textContent = "0"; });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        const counter = entry.target;
+        const target = Number.parseInt(counter.dataset.countTo || "0", 10) || 0;
+        const duration = 1100;
+        const start = performance.now();
+
+        const tick = (now) => {
+          const elapsed = clamp((now - start) / duration, 0, 1);
+          const eased = 1 - Math.pow(1 - elapsed, 3);
+          counter.textContent = String(Math.round(target * eased));
+          if (elapsed < 1) requestAnimationFrame(tick);
+        };
+
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.65 });
+
+    counters.forEach((counter) => observer.observe(counter));
   }
 
   class ParticleField {
