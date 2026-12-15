@@ -30,6 +30,25 @@ class PortfolioAppTests(unittest.TestCase):
         self.assertEqual(self.client.get("/.env").status_code, 404)
         self.assertEqual(self.client.get("/app.py").status_code, 404)
 
+    def test_homepage_presents_resume_backed_credentials(self):
+        response = self.client.get("/")
+        self.addCleanup(response.close)
+        html = response.get_data(as_text=True)
+
+        self.assertIn('id="credentials"', html)
+        self.assertIn('data-project-stack', html)
+        self.assertIn('id="project-stack-current"', html)
+        self.assertIn('RENUMED', html)
+        self.assertIn('Pharmaceutical Lab', html)
+        self.assertIn('Sep 2026 — Nov 2026', html)
+        self.assertIn('47-model MySQL schema', html)
+        self.assertEqual(html.count('data-credential-card'), 4)
+        self.assertIn('Generative AI and Large Language Models', html)
+        self.assertIn('Agentic AI', html)
+        self.assertIn('.NET Development', html)
+        self.assertIn('AR / VR', html)
+        self.assertIn('documents/Chirag_Patil_CV.pdf', html)
+
     def test_invalid_contact_submission(self):
         response = self.client.post("/api/contact", json={})
         self.assertEqual(response.status_code, 422)

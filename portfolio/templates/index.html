@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#06080c">
-  <meta name="description" content="Chirag Patil is a backend developer and Computer Engineering student building scalable applications with Java, Node.js, SQL, and modern web technologies.">
+  <meta name="description" content="Chirag Patil is a software developer and Computer Engineering student building scalable applications with Java, Node.js, SQL, and modern web technologies.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Chirag Patil — Backend Developer">
-  <meta property="og:description" content="Backend developer focused on clean systems, practical products, and continuous learning.">
+  <meta property="og:title" content="Chirag Patil — Software Developer">
+  <meta property="og:description" content="Software developer focused on clean systems, practical products, and continuous learning.">
   <meta property="og:image" content="profile-new.jpg">
-  <title>Chirag Patil — Backend Developer</title>
+  <title>Chirag Patil — Software Developer</title>
 
   <link rel="icon" href="{{ url_for('static', filename='images/logoo.ico') }}" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,6 +91,7 @@
         <a href="#about" class="nav-link">About</a>
         <a href="#skills" class="nav-link">Skills</a>
         <a href="#projects" class="nav-link">Projects</a>
+        <a href="#credentials" class="nav-link">Credentials</a>
         <a href="#journey" class="nav-link">Journey</a>
         <a href="#contact" class="nav-link">Contact</a>
       </nav>
@@ -117,8 +118,8 @@
             Hello, I'm Chirag Patil
           </div>
 
-          <h1 class="hero__title" id="hero-title" aria-label="Backend developer">
-            <span class="hero-line"><span>BACKEND</span></span>
+          <h1 class="hero__title" id="hero-title" aria-label="Software developer">
+            <span class="hero-line"><span>SOFTWARE</span></span>
             <span class="hero-line hero-line--accent"><span>DEVELOPER.</span></span>
           </h1>
 
@@ -128,7 +129,7 @@
             <a class="button button--primary magnetic" href="#projects">
               <span>Explore my work</span><span class="button__icon" aria-hidden="true">↘</span>
             </a>
-            <a class="button button--ghost magnetic" href="{{ url_for('static', filename='documents/Chirag_resume_71.pdf') }}" download>
+            <a class="button button--ghost magnetic" href="{{ url_for('static', filename='documents/Chirag_Patil_CV.pdf') }}" download>
               <span>Download résumé</span><span class="button__icon" aria-hidden="true">↓</span>
             </a>
           </div>
@@ -287,10 +288,17 @@
             <button class="project-filter" type="button" data-project-filter="community" aria-pressed="false">Community</button>
             <button class="project-filter" type="button" data-project-filter="web" aria-pressed="false">Web</button>
           </div>
-          <p class="project-count" aria-live="polite"><span id="project-count">06</span> projects</p>
+          <div class="project-toolbar__status">
+            <p class="project-count" aria-live="polite"><span id="project-count">06</span> projects</p>
+            <div class="project-stack-status" aria-live="polite" aria-atomic="true" data-project-stack-status>
+              <span><strong id="project-stack-current">01</strong> / <i id="project-stack-total">06</i></span>
+              <b id="project-stack-title">SmartFix</b>
+              <span class="project-stack-progress" aria-hidden="true"><i id="project-stack-progress"></i></span>
+            </div>
+          </div>
         </div>
 
-        <div class="projects-list">
+        <div class="projects-list" data-project-stack>
           <article class="project-card project-card--wide spotlight-card tilt-card" data-project-card data-project-category="systems" data-reveal>
             <div class="project-visual project-visual--smartfix">
               <div class="diagnostic-panel" aria-hidden="true">
@@ -422,11 +430,91 @@
       </div>
     </section>
 
+    <section class="section credentials-section" id="credentials" aria-labelledby="credentials-title">
+      <div class="container">
+        <div class="section-heading section-heading--split" data-reveal>
+          <div>
+            <span class="section-index">04 / Credentials</span>
+            <h2 id="credentials-title">Experience that shipped.<br><span>Learning that compounds.</span></h2>
+          </div>
+          <p>A résumé-backed view of the production work, technical depth, and focused learning behind my projects.</p>
+        </div>
+
+        <article class="experience-card spotlight-card" data-reveal>
+          <div class="experience-card__head">
+            <span class="experience-card__status"><i aria-hidden="true"></i> Verified experience</span>
+            <time datetime="2026-09/2026-11">Sep 2026 — Nov 2026</time>
+          </div>
+
+          <div class="experience-card__body">
+            <div class="experience-card__intro">
+              <span class="experience-card__eyebrow">Software Developer Intern</span>
+              <h3>RENUMED<br><span>Pharmaceutical Lab</span></h3>
+              <p>Built and deployed a full-stack ERP that replaced Excel and paper workflows across procurement, production, sales, and inventory.</p>
+              <ul class="tag-list" aria-label="Internship technologies">
+                <li>Python</li><li>Django</li><li>MySQL</li><li>JavaScript</li>
+              </ul>
+            </div>
+
+            <div class="experience-card__proof">
+              <div class="experience-metrics" aria-label="Internship highlights">
+                <div>
+                  <strong><span data-count-to="47">47</span></strong>
+                  <span>MySQL data models</span>
+                </div>
+                <div>
+                  <strong>LIVE</strong>
+                  <span>Operational modules</span>
+                </div>
+                <div>
+                  <strong>ERP</strong>
+                  <span>Full-stack system</span>
+                </div>
+              </div>
+              <ul class="experience-points">
+                <li>Designed a 47-model MySQL schema covering GRN, Sales Orders, Batch Allocation, and GST invoicing.</li>
+                <li>Built a batch-level inventory ledger with automatic stock updates and financial-year controls.</li>
+                <li>Delivered adjustment workflows for raw materials, packing materials, and finished goods.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="experience-card__footer">
+            <span>Palghar, Maharashtra</span>
+            <a class="text-link" href="{{ url_for('static', filename='documents/Chirag_Patil_CV.pdf') }}" download>View résumé <span aria-hidden="true">↓</span></a>
+          </div>
+        </article>
+
+        <div class="credentials-grid" aria-label="Certifications">
+          <article class="credential-card spotlight-card" data-credential-card data-reveal>
+            <div class="credential-card__top"><span>01</span><i aria-hidden="true">AI</i></div>
+            <div><p>NPTEL</p><h3>Generative AI and Large Language Models</h3></div>
+            <span class="credential-card__type">Certification</span>
+          </article>
+          <article class="credential-card spotlight-card" data-credential-card data-reveal>
+            <div class="credential-card__top"><span>02</span><i aria-hidden="true">AG</i></div>
+            <div><p>Oracle</p><h3>Agentic AI</h3></div>
+            <span class="credential-card__type">Certification</span>
+          </article>
+          <article class="credential-card spotlight-card" data-credential-card data-reveal>
+            <div class="credential-card__top"><span>03</span><i aria-hidden="true">.N</i></div>
+            <div><p>KantaScript</p><h3>.NET Development</h3></div>
+            <span class="credential-card__type">Certification</span>
+          </article>
+          <article class="credential-card spotlight-card" data-credential-card data-reveal>
+            <div class="credential-card__top"><span>04</span><i aria-hidden="true">XR</i></div>
+            <div><p>IOFT</p><h3>AR / VR</h3></div>
+            <span class="credential-card__type">Certification</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="section journey" id="journey" aria-labelledby="journey-title">
       <div class="container">
         <div class="section-heading section-heading--split" data-reveal>
           <div>
-            <span class="section-index">04 / Journey</span>
+            <span class="section-index">05 / Journey</span>
             <h2 id="journey-title">Learning in public.<br><span>Growing by building.</span></h2>
           </div>
           <p>Education and hands-on experience that continue to shape the developer I am becoming.</p>
@@ -496,7 +584,7 @@
       <div class="container">
         <div class="contact-shell" data-reveal>
           <div class="contact-copy">
-            <span class="section-index">05 / Contact</span>
+            <span class="section-index">06 / Contact</span>
             <h2 id="contact-title">Let's build<br><span>something useful.</span></h2>
             <p>Have an opportunity, a project, or simply a good technical question? My inbox is open.</p>
 
