@@ -49,6 +49,21 @@ class PortfolioAppTests(unittest.TestCase):
         self.assertIn('AR / VR', html)
         self.assertIn('documents/Chirag_Patil_CV.pdf', html)
 
+    def test_project_stack_progressive_enhancement_assets_are_served(self):
+        script_response = self.client.get("/static/js/script.js")
+        styles_response = self.client.get("/static/css/styles.css")
+        self.addCleanup(script_response.close)
+        self.addCleanup(styles_response.close)
+        script = script_response.get_data(as_text=True)
+        styles = styles_response.get_data(as_text=True)
+
+        self.assertIn("function initProjectStack()", script)
+        self.assertIn("projects:filterchange", script)
+        self.assertIn(".projects-list.is-stack-ready", styles)
+        self.assertIn("@media (min-width: 901px)", styles)
+        self.assertIn("position: sticky", styles)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", styles)
+
     def test_invalid_contact_submission(self):
         response = self.client.post("/api/contact", json={})
         self.assertEqual(response.status_code, 422)

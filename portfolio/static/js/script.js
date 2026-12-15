@@ -20,6 +20,7 @@
     initSectionTransitions();
     initRevealSystem();
     initProjectFilters();
+    initProjectStack();
     initContactForm();
     initCopyEmail();
     initLocation();
@@ -1378,9 +1379,132 @@
       });
 
       count.textContent = String(visibleCount).padStart(2, "0");
+      document.dispatchEvent(new CustomEvent("projects:filterchange", {
+        detail: {
+          filter: selectedFilter.dataset.projectFilter,
+          visibleCount,
+        },
+      }));
     };
 
     filters.forEach((filter) => filter.addEventListener("click", () => applyFilter(filter)));
+  }
+
+  function initProjectStack() {
+    const list = qs("[data-project-stack]");
+    const cards = qsa("[data-project-card]", list || document);
+    const status = qs("[data-project-stack-status]");
+    const current = qs("#project-stack-current");
+    const total = qs("#project-stack-total");
+    const title = qs("#project-stack-title");
+    const progress = qs("#project-stack-progress");
+    if (!list || !cards.length || !status || !current || !total || !title || !progress) return;
+
+    const desktopStack = window.matchMedia("(min-width: 901px)");
+    let enabled = false;
+    let frame = 0;
+    let activeIndex = -1;
+    let visibleCards = [];
+
+    const resetCard = (card) => {
+      card.classList.remove("is-stack-active");
+      card.style.removeProperty("--stack-z");
+      card.style.removeProperty("--stack-scale");
+      card.style.removeProperty("--stack-lift");
+      card.style.removeProperty("--stack-opacity");
+      card.style.removeProperty("--stack-blur");
+      card.style.removeProperty("--stack-visual-shift");
+    };
+
+    const updateStatus = (index, progressValue = 0) => {
+      const safeIndex = clamp(index, 0, Math.max(visibleCards.length - 1, 0));
+      const card = visibleCards[safeIndex];
+      current.textContent = String(safeIndex + 1).padStart(2, "0");
+      total.textContent = String(visibleCards.length).padStart(2, "0");
+      title.textContent = qs("h3", card || document)?.textContent?.trim() || "Selected work";
+      progress.style.width = `${clamp(progressValue, 0, 1) * 100}%`;
+    };
+
+    const update = () => {
+      frame = 0;
+      if (!enabled || !visibleCards.length) return;
+
+      const stickyTop = clamp(window.innerHeight * 0.14, 104, 150);
+      const anchor = stickyTop + Math.min(window.innerHeight * 0.16, 132);
+      const rects = visibleCards.map((card) => card.getBoundingClientRect());
+      let nextActive = 0;
+
+      rects.forEach((rect, index) => {
+        if (rect.top <= anchor) nextActive = index;
+      });
+
+      const nextRect = rects[nextActive + 1];
+      const stepProgress = nextRect
+        ? clamp((anchor + window.innerHeight * 0.42 - nextRect.top) / (window.innerHeight * 0.42), 0, 1)
+        : 1;
+      const overallProgress = visibleCards.length === 1
+        ? 1
+        : (nextActive + stepProgress) / (visibleCards.length - 1);
+
+      visibleCards.forEach((card, index) => {
+        const depth = Math.max(nextActive - index, 0);
+        const isCurrent = index === nextActive;
+        const arrival = index > nextActive
+          ? clamp((window.innerHeight - rects[index].top) / Math.max(window.innerHeight * 0.34, 220), 0, 1)
+          : 1;
+        const cover = isCurrent && nextRect
+          ? clamp((anchor - nextRect.top) / Math.max(window.innerHeight * 0.22, 150), 0, 1)
+          : 0;
+        const depthScale = Math.min(depth, 4) * 0.022;
+        const scale = index > nextActive ? 0.94 + arrival * 0.06 : 1 - depthScale - cover * 0.024;
+        const lift = index > nextActive ? (1 - arrival) * 52 : -Math.min(depth * 11 + cover * 12, 38);
+        const opacity = index > nextActive ? 0.36 + arrival * 0.64 : 1 - Math.min(depth, 4) * 0.12 - cover * 0.08;
+        const blur = index > nextActive ? (1 - arrival) * 4 : Math.min(depth * 0.85 + cover * 0.8, 3.4);
+
+        card.style.setProperty("--stack-z", String(index + 1));
+        card.style.setProperty("--stack-scale", scale.toFixed(3));
+        card.style.setProperty("--stack-lift", `${lift.toFixed(1)}px`);
+        card.style.setProperty("--stack-opacity", opacity.toFixed(3));
+        card.style.setProperty("--stack-blur", `${blur.toFixed(2)}px`);
+        card.style.setProperty("--stack-visual-shift", `${(depth * -5 - cover * 4).toFixed(1)}px`);
+        card.classList.toggle("is-stack-active", isCurrent);
+      });
+
+      if (nextActive !== activeIndex) activeIndex = nextActive;
+      updateStatus(nextActive, overallProgress);
+    };
+
+    const requestUpdate = () => {
+      if (!enabled || frame) return;
+      frame = requestAnimationFrame(update);
+    };
+
+    const refresh = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      visibleCards = cards.filter((card) => !card.hidden);
+      cards.forEach(resetCard);
+      activeIndex = -1;
+      enabled = desktopStack.matches && !reducedMotion.matches;
+      list.classList.toggle("is-stack-ready", enabled);
+      status.hidden = !enabled;
+
+      if (!visibleCards.length) {
+        updateStatus(0, 0);
+        return;
+      }
+
+      visibleCards.forEach((card, index) => card.style.setProperty("--stack-z", String(index + 1)));
+      updateStatus(0, visibleCards.length === 1 ? 1 : 0);
+      if (enabled) requestUpdate();
+    };
+
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", refresh, { passive: true });
+    document.addEventListener("projects:filterchange", refresh);
+    observeMediaChange(desktopStack, refresh);
+    observeMediaChange(reducedMotion, refresh);
+    refresh();
   }
 
   function initHeroParallax() {
